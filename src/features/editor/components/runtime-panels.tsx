@@ -1,6 +1,26 @@
-import { runtimeLogs, runtimeSummary } from '../editor-helpers'
+import { useEditorStore } from '../../../store/editor-store'
+
+function formatRunTime(value: string) {
+  if (!value) {
+    return 'Not run yet'
+  }
+
+  return new Intl.DateTimeFormat('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(new Date(value))
+}
 
 export function RuntimePanels() {
+  const lastRunAt = useEditorStore((state) => state.lastRunAt)
+  const nodeOutputs = useEditorStore((state) => state.nodeOutputs)
+  const playgroundInput = useEditorStore((state) => state.playgroundInput)
+  const runStatus = useEditorStore((state) => state.runStatus)
+  const runtimeLogs = useEditorStore((state) => state.runtimeLogs)
+  const setPlaygroundInput = useEditorStore((state) => state.setPlaygroundInput)
+  const endOutput = Object.values(nodeOutputs).at(-1)
+
   return (
     <section className="workspace-bottom">
       <section className="panel runtime">
@@ -9,23 +29,33 @@ export function RuntimePanels() {
             <p className="panel__eyebrow">Playground</p>
             <h2>Debug current workflow</h2>
           </div>
-          <span className="status-pill status-pill--running">Execution mock</span>
+          <span className={`status-pill status-pill--${runStatus}`}>{runStatus}</span>
         </div>
         <label className="field">
           <span>User message</span>
           <textarea
-            readOnly
             rows={4}
-            value="Summarize the latest project status and decide whether extra research is needed."
+            value={playgroundInput}
+            onChange={(event) => setPlaygroundInput(event.target.value)}
           />
         </label>
         <div className="runtime-summary">
-          {runtimeSummary.map((item) => (
-            <div key={item.label}>
-              <span>{item.label}</span>
-              <strong>{item.value}</strong>
-            </div>
-          ))}
+          <div>
+            <span>Last run</span>
+            <strong>{formatRunTime(lastRunAt)}</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong>{runStatus}</strong>
+          </div>
+          <div>
+            <span>Node outputs</span>
+            <strong>{Object.keys(nodeOutputs).length}</strong>
+          </div>
+        </div>
+        <div className="runtime-result">
+          <span>Latest result</span>
+          <pre>{JSON.stringify(endOutput ?? { message: 'Run the workflow to see output.' }, null, 2)}</pre>
         </div>
       </section>
 
@@ -37,7 +67,7 @@ export function RuntimePanels() {
           </div>
         </div>
         <div className="log-list">
-          {runtimeLogs.map((log) => (
+          {(runtimeLogs.length > 0 ? runtimeLogs : ['[Engine] No runs yet.']).map((log) => (
             <p key={log}>{log}</p>
           ))}
         </div>

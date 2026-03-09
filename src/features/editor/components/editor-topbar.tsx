@@ -20,6 +20,8 @@ export function EditorTopbar() {
   const markSaved = useEditorStore((state) => state.markSaved)
   const name = useEditorStore((state) => state.name)
   const renameWorkflow = useEditorStore((state) => state.renameWorkflow)
+  const runStatus = useEditorStore((state) => state.runStatus)
+  const runWorkflow = useEditorStore((state) => state.runWorkflow)
 
   const handleExport = () => {
     const workflow = exportWorkflow()
@@ -87,8 +89,13 @@ export function EditorTopbar() {
         <button className="button button--ghost" type="button" onClick={handleExport}>
           Export JSON
         </button>
-        <button className="button button--primary" type="button">
-          Run Flow
+        <button
+          className="button button--primary"
+          type="button"
+          onClick={() => void runWorkflow()}
+          disabled={runStatus === 'running'}
+        >
+          {runStatus === 'running' ? 'Running...' : 'Run Flow'}
         </button>
       </div>
     </header>

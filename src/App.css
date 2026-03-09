@@ -308,6 +308,21 @@
   color: #7dd3fc;
 }
 
+.status-pill--success {
+  background: rgba(134, 239, 172, 0.14);
+  color: #86efac;
+}
+
+.status-pill--error {
+  background: rgba(253, 164, 175, 0.14);
+  color: #fda4af;
+}
+
+.status-pill--idle {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
 .logs {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -324,6 +339,25 @@
   border-radius: 18px;
   color: rgba(229, 235, 247, 0.8);
   background: rgba(255, 255, 255, 0.03);
+}
+
+.runtime-result {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.runtime-result span {
+  font-size: 0.8rem;
+  color: rgba(229, 235, 247, 0.58);
+}
+
+.runtime-result pre {
+  margin: 0;
+  padding: 0.95rem 1rem;
+  overflow: auto;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(229, 235, 247, 0.84);
 }
 
 .flow-node {

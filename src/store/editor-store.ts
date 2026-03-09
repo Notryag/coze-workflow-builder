@@ -16,11 +16,13 @@ import {
   createWorkflowDocument,
   parseWorkflowDocument,
 } from '../features/editor/editor-serialization'
+import { runWorkflow as executeWorkflow } from '../features/editor/workflow-engine'
 import type {
   WorkflowDocument,
   WorkflowNodeData,
   WorkflowNodeKind,
 } from '../types/workflow'
+import type { WorkflowRunState } from '../features/editor/workflow-engine'
 
 type PersistedEditorState = {
   id: string
@@ -41,9 +43,16 @@ type EditorState = PersistedEditorState & {
   deleteSelectedNode: () => void
   exportWorkflow: () => WorkflowDocument
   importWorkflow: (document: WorkflowDocument) => void
+  lastRunAt: string
   markSaved: () => void
+  nodeOutputs: Record<string, unknown>
+  playgroundInput: string
   renameWorkflow: (name: string) => void
+  runStatus: WorkflowRunState
+  runWorkflow: () => Promise<void>
+  runtimeLogs: string[]
   selectNode: (nodeId: string) => void
+  setPlaygroundInput: (value: string) => void
   updateSelectedNodeData: (data: WorkflowNodeData) => void
 }
 
@@ -72,6 +81,12 @@ export const useEditorStore = create<EditorState>()(
   persist<EditorState, [], [], PersistedEditorState>(
     (set, get) => ({
       ...initialState,
+      playgroundInput:
+        'Summarize the latest project status and decide whether extra research is needed.',
+      runtimeLogs: [],
+      nodeOutputs: {},
+      runStatus: 'idle',
+      lastRunAt: '',
       addNode: (kind, position) => {
         const nextState = (() => {
           let createdNodeId = ''
@@ -159,6 +174,33 @@ export const useEditorStore = create<EditorState>()(
           name,
           ...createTimestampState(),
         })),
+      runWorkflow: async () => {
+        set({ runStatus: 'running', runtimeLogs: ['[Engine] Starting workflow execution...'] })
+
+        try {
+          const result = await executeWorkflow({
+            nodes: get().nodes,
+            edges: get().edges,
+            playgroundInput: get().playgroundInput,
+          })
+
+          set({
+            nodes: result.nodes,
+            runtimeLogs: result.logs,
+            nodeOutputs: result.nodeOutputs,
+            runStatus: result.status,
+            lastRunAt: result.lastRunAt,
+          })
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Workflow execution failed.'
+
+          set({
+            runStatus: 'error',
+            runtimeLogs: [`[Engine] ${message}`],
+          })
+        }
+      },
+      setPlaygroundInput: (value) => set({ playgroundInput: value }),
       selectNode: (nodeId) => set({ selectedNodeId: nodeId }),
       updateSelectedNodeData: (data) =>
         set((currentState) => ({
