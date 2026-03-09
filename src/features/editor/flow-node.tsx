@@ -1,6 +1,7 @@
 import { Handle, Position } from 'reactflow'
 import type { NodeProps } from 'reactflow'
 
+import { getNodeConfigSummary } from './editor-helpers'
 import type { WorkflowNodeData } from '../../types/workflow'
 
 const statusLabelMap: Record<WorkflowNodeData['status'], string> = {
@@ -25,7 +26,7 @@ export function FlowNode({ data, selected = false }: NodeProps<WorkflowNodeData>
           {statusLabelMap[data.status]}
         </span>
       </div>
-      <p className="flow-node__summary">{data.configSummary}</p>
+      <p className="flow-node__summary">{getNodeConfigSummary(data)}</p>
       <Handle type="source" position={Position.Right} />
     </div>
   )

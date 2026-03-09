@@ -16,7 +16,11 @@ import {
   createWorkflowDocument,
   parseWorkflowDocument,
 } from '../features/editor/editor-serialization'
-import type { WorkflowDocument, WorkflowNodeData, WorkflowNodeKind } from '../types/workflow'
+import type {
+  WorkflowDocument,
+  WorkflowNodeData,
+  WorkflowNodeKind,
+} from '../types/workflow'
 
 type PersistedEditorState = {
   id: string
@@ -40,10 +44,7 @@ type EditorState = PersistedEditorState & {
   markSaved: () => void
   renameWorkflow: (name: string) => void
   selectNode: (nodeId: string) => void
-  updateSelectedNode: (
-    field: keyof WorkflowNodeData,
-    value: WorkflowNodeData[keyof WorkflowNodeData],
-  ) => void
+  updateSelectedNodeData: (data: WorkflowNodeData) => void
 }
 
 const initialDocument = createWorkflowDocument({
@@ -159,16 +160,13 @@ export const useEditorStore = create<EditorState>()(
           ...createTimestampState(),
         })),
       selectNode: (nodeId) => set({ selectedNodeId: nodeId }),
-      updateSelectedNode: (field, value) =>
+      updateSelectedNodeData: (data) =>
         set((currentState) => ({
           nodes: currentState.nodes.map((node) =>
             node.id === currentState.selectedNodeId
               ? {
                   ...node,
-                  data: {
-                    ...node.data,
-                    [field]: value,
-                  },
+                  data,
                 }
               : node,
           ),

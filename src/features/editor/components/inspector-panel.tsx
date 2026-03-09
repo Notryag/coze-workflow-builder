@@ -1,20 +1,18 @@
 import type { Node as ReactFlowNode } from 'reactflow'
 
+import { NodeConfigForm } from './node-config-form'
 import type { WorkflowNodeData } from '../../../types/workflow'
 
 type InspectorPanelProps = {
   selectedNode: ReactFlowNode<WorkflowNodeData> | null
   onDeleteSelectedNode: () => void
-  onUpdateSelectedNode: (
-    field: keyof WorkflowNodeData,
-    value: WorkflowNodeData[keyof WorkflowNodeData],
-  ) => void
+  onUpdateSelectedNodeData: (data: WorkflowNodeData) => void
 }
 
 export function InspectorPanel({
   selectedNode,
   onDeleteSelectedNode,
-  onUpdateSelectedNode,
+  onUpdateSelectedNodeData,
 }: InspectorPanelProps) {
   return (
     <aside className="panel inspector">
@@ -45,7 +43,12 @@ export function InspectorPanel({
             <span>Label</span>
             <input
               value={selectedNode.data.title}
-              onChange={(event) => onUpdateSelectedNode('title', event.target.value)}
+              onChange={(event) =>
+                onUpdateSelectedNodeData({
+                  ...selectedNode.data,
+                  title: event.target.value,
+                })
+              }
             />
           </label>
 
@@ -53,19 +56,20 @@ export function InspectorPanel({
             <span>Description</span>
             <textarea
               value={selectedNode.data.subtitle}
-              onChange={(event) => onUpdateSelectedNode('subtitle', event.target.value)}
+              onChange={(event) =>
+                onUpdateSelectedNodeData({
+                  ...selectedNode.data,
+                  subtitle: event.target.value,
+                })
+              }
               rows={3}
             />
           </label>
 
-          <label className="field">
-            <span>Config Summary</span>
-            <textarea
-              value={selectedNode.data.configSummary}
-              onChange={(event) => onUpdateSelectedNode('configSummary', event.target.value)}
-              rows={5}
-            />
-          </label>
+          <NodeConfigForm
+            nodeData={selectedNode.data}
+            onUpdateNodeData={onUpdateSelectedNodeData}
+          />
 
           <div className="inspector__actions">
             <button className="button button--ghost" type="button" disabled>

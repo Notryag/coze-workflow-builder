@@ -24,7 +24,7 @@ export function EditorWorkspace() {
     nodes,
     selectedNodeId,
     selectNode,
-    updateSelectedNode,
+    updateSelectedNodeData,
   } = useEditorStore()
 
   const selectedNode = nodes.find((node) => node.id === selectedNodeId) ?? null
@@ -89,7 +89,7 @@ export function EditorWorkspace() {
         <InspectorPanel
           selectedNode={selectedNode}
           onDeleteSelectedNode={deleteSelectedNode}
-          onUpdateSelectedNode={updateSelectedNode}
+          onUpdateSelectedNodeData={updateSelectedNodeData}
         />
       </section>
       <RuntimePanels />

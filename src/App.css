@@ -264,13 +264,17 @@
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   padding: 0.85rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
   color: #eef4ff;
   background: rgba(255, 255, 255, 0.03);
+}
+
+.field textarea {
   resize: vertical;
 }
 

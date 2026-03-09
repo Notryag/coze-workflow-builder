@@ -1,67 +1,62 @@
 import type { Edge, Node } from 'reactflow'
 
-import type { WorkflowNodeData, WorkflowNodeKind, WorkflowNodeStatus } from '../../types/workflow'
-
-const createNodeData = (
-  kind: WorkflowNodeKind,
-  title: string,
-  subtitle: string,
-  configSummary: string,
-  status: WorkflowNodeStatus = 'idle',
-): WorkflowNodeData => ({
-  kind,
-  title,
-  subtitle,
-  status,
-  configSummary,
-})
+import { getDefaultNodeConfig } from './editor-helpers'
+import type { WorkflowNodeData } from '../../types/workflow'
 
 export const initialNodes: Node<WorkflowNodeData>[] = [
   {
     id: 'start_1',
     type: 'workflowNode',
     position: { x: 80, y: 160 },
-    data: createNodeData(
-      'start',
-      'Start',
-      'Collect user input',
-      'Expose `input` as the first runtime variable.',
-      'success',
-    ),
+    data: {
+      kind: 'start',
+      title: 'Start',
+      subtitle: 'Collect user input',
+      status: 'success',
+      config: {
+        ...getDefaultNodeConfig('start'),
+        welcomeMessage: 'What topic should I summarize for you today?',
+      },
+    },
   },
   {
     id: 'llm_1',
     type: 'workflowNode',
     position: { x: 380, y: 140 },
-    data: createNodeData(
-      'llm',
-      'LLM',
-      'Draft response prompt',
-      'Template: Summarize {{start_1.output.message}}',
-      'running',
-    ),
+    data: {
+      kind: 'llm',
+      title: 'LLM',
+      subtitle: 'Draft response prompt',
+      status: 'running',
+      config: {
+        ...getDefaultNodeConfig('llm'),
+        systemPrompt: 'Summarize {{start_1.output.message}} into a concise project update.',
+      },
+    },
   },
   {
     id: 'condition_1',
     type: 'workflowNode',
     position: { x: 700, y: 160 },
-    data: createNodeData(
-      'condition',
-      'Condition',
-      'Route by confidence',
-      'If confidence >= 0.6 go to End, otherwise ask HTTP node.',
-    ),
+    data: {
+      kind: 'condition',
+      title: 'Condition',
+      subtitle: 'Route by confidence',
+      status: 'idle',
+      config: getDefaultNodeConfig('condition'),
+    },
   },
   {
     id: 'end_1',
     type: 'workflowNode',
     position: { x: 1030, y: 160 },
-    data: createNodeData(
-      'end',
-      'End',
-      'Return final payload',
-      'Finalize assistant message and debug metadata.',
-    ),
+    data: {
+      kind: 'end',
+      title: 'End',
+      subtitle: 'Return final payload',
+      status: 'idle',
+      config: getDefaultNodeConfig('end'),
+    },
   },
 ]
 

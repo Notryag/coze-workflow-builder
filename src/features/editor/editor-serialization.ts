@@ -1,6 +1,11 @@
 import type { Edge, Node as ReactFlowNode } from 'reactflow'
 
-import type { WorkflowDocument, WorkflowNodeData } from '../../types/workflow'
+import type {
+  WorkflowDocument,
+  WorkflowNodeConfig,
+  WorkflowNodeData,
+  WorkflowNodeKind,
+} from '../../types/workflow'
 
 const workflowVersion = '0.1.0'
 
@@ -13,17 +18,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isNodeData(value: unknown): value is WorkflowNodeData {
-  if (!isObject(value)) {
+  if (
+    !isObject(value) ||
+    typeof value.kind !== 'string' ||
+    typeof value.title !== 'string' ||
+    typeof value.subtitle !== 'string' ||
+    typeof value.status !== 'string' ||
+    !isWorkflowNodeConfig(value.kind as WorkflowNodeKind, value.config)
+  ) {
     return false
   }
 
-  return (
-    typeof value.kind === 'string' &&
-    typeof value.title === 'string' &&
-    typeof value.subtitle === 'string' &&
-    typeof value.status === 'string' &&
-    typeof value.configSummary === 'string'
-  )
+  return true
 }
 
 function isWorkflowNode(value: unknown): value is ReactFlowNode<WorkflowNodeData> {
@@ -49,6 +55,40 @@ function isWorkflowEdge(value: unknown): value is Edge {
     typeof value.source === 'string' &&
     typeof value.target === 'string'
   )
+}
+
+function isWorkflowNodeConfig(kind: WorkflowNodeKind, value: unknown): value is WorkflowNodeConfig {
+  if (!isObject(value)) {
+    return false
+  }
+
+  switch (kind) {
+    case 'start':
+      return typeof value.inputKey === 'string' && typeof value.welcomeMessage === 'string'
+    case 'llm':
+      return (
+        typeof value.model === 'string' &&
+        typeof value.systemPrompt === 'string' &&
+        typeof value.temperature === 'number'
+      )
+    case 'condition':
+      return (
+        typeof value.leftOperand === 'string' &&
+        typeof value.operator === 'string' &&
+        typeof value.rightOperand === 'string'
+      )
+    case 'http-request':
+      return (
+        typeof value.method === 'string' &&
+        typeof value.url === 'string' &&
+        typeof value.responsePath === 'string'
+      )
+    case 'end':
+      return (
+        typeof value.outputType === 'string' &&
+        typeof value.responseTemplate === 'string'
+      )
+  }
 }
 
 export function createWorkflowDocument(input: {
