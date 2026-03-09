@@ -97,6 +97,89 @@ export function getNodeConfigSummary(data: WorkflowNodeData) {
   }
 }
 
+export function normalizeWorkflowNodeData(
+  value: Partial<WorkflowNodeData> & { kind: WorkflowNodeKind },
+): WorkflowNodeData {
+  const baseData = {
+    title: typeof value.title === 'string' ? value.title : nodeTitles[value.kind],
+    subtitle:
+      typeof value.subtitle === 'string' ? value.subtitle : nodeDescriptions[value.kind],
+    status:
+      value.status === 'idle' ||
+      value.status === 'running' ||
+      value.status === 'success' ||
+      value.status === 'error'
+        ? value.status
+        : makeNodeStatus(value.kind),
+  } as const
+
+  switch (value.kind) {
+    case 'start':
+      return {
+        ...baseData,
+        kind: 'start',
+        config:
+          value.config &&
+          typeof value.config === 'object' &&
+          'inputKey' in value.config &&
+          'welcomeMessage' in value.config
+            ? value.config
+            : getDefaultNodeConfig('start'),
+      }
+    case 'llm':
+      return {
+        ...baseData,
+        kind: 'llm',
+        config:
+          value.config &&
+          typeof value.config === 'object' &&
+          'model' in value.config &&
+          'systemPrompt' in value.config &&
+          'temperature' in value.config
+            ? value.config
+            : getDefaultNodeConfig('llm'),
+      }
+    case 'condition':
+      return {
+        ...baseData,
+        kind: 'condition',
+        config:
+          value.config &&
+          typeof value.config === 'object' &&
+          'leftOperand' in value.config &&
+          'operator' in value.config &&
+          'rightOperand' in value.config
+            ? value.config
+            : getDefaultNodeConfig('condition'),
+      }
+    case 'http-request':
+      return {
+        ...baseData,
+        kind: 'http-request',
+        config:
+          value.config &&
+          typeof value.config === 'object' &&
+          'method' in value.config &&
+          'url' in value.config &&
+          'responsePath' in value.config
+            ? value.config
+            : getDefaultNodeConfig('http-request'),
+      }
+    case 'end':
+      return {
+        ...baseData,
+        kind: 'end',
+        config:
+          value.config &&
+          typeof value.config === 'object' &&
+          'outputType' in value.config &&
+          'responseTemplate' in value.config
+            ? value.config
+            : getDefaultNodeConfig('end'),
+      }
+  }
+}
+
 export function createWorkflowNode(
   kind: WorkflowNodeKind,
   nextNumber: number,

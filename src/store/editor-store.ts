@@ -10,7 +10,11 @@ import type {
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-import { createWorkflowNode, getNextNodeNumber } from '../features/editor/editor-helpers'
+import {
+  createWorkflowNode,
+  getNextNodeNumber,
+  normalizeWorkflowNodeData,
+} from '../features/editor/editor-helpers'
 import { initialEdges, initialNodes } from '../features/editor/initial-workflow'
 import {
   createWorkflowDocument,
@@ -74,6 +78,30 @@ function createTimestampState() {
   return {
     updatedAt: timestamp,
     lastSavedAt: timestamp,
+  }
+}
+
+function normalizePersistedState(value: unknown): Partial<PersistedEditorState> {
+  if (!value || typeof value !== 'object') {
+    return {}
+  }
+
+  const state = value as Partial<PersistedEditorState>
+  const nodes = Array.isArray(state.nodes)
+    ? state.nodes.map((node) => ({
+        ...node,
+        data: normalizeWorkflowNodeData(node.data as WorkflowNodeData),
+      }))
+    : initialState.nodes
+  const selectedNodeId =
+    typeof state.selectedNodeId === 'string' && nodes.some((node) => node.id === state.selectedNodeId)
+      ? state.selectedNodeId
+      : nodes[0]?.id ?? ''
+
+  return {
+    ...state,
+    nodes,
+    selectedNodeId,
   }
 }
 
@@ -218,6 +246,10 @@ export const useEditorStore = create<EditorState>()(
     {
       name: 'coze-workflow-editor',
       storage: createJSONStorage(() => localStorage),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...normalizePersistedState(persistedState),
+      }),
       partialize: (state) => ({
         id: state.id,
         nodes: state.nodes,

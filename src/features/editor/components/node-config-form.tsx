@@ -6,6 +6,7 @@ import type {
   StartNodeConfig,
   WorkflowNodeData,
 } from '../../../types/workflow'
+import { getDefaultNodeConfig } from '../editor-helpers'
 import {
   conditionOptions,
   endOutputOptions,
@@ -21,7 +22,7 @@ type NodeConfigFormProps = {
 export function NodeConfigForm({ nodeData, onUpdateNodeData }: NodeConfigFormProps) {
   switch (nodeData.kind) {
     case 'start': {
-      const config = nodeData.config as StartNodeConfig
+      const config = (nodeData.config ?? getDefaultNodeConfig('start')) as StartNodeConfig
 
       return (
         <>
@@ -34,7 +35,7 @@ export function NodeConfigForm({ nodeData, onUpdateNodeData }: NodeConfigFormPro
       )
     }
     case 'llm': {
-      const config = nodeData.config as LlmNodeConfig
+      const config = (nodeData.config ?? getDefaultNodeConfig('llm')) as LlmNodeConfig
 
       return (
         <>
@@ -51,7 +52,7 @@ export function NodeConfigForm({ nodeData, onUpdateNodeData }: NodeConfigFormPro
       )
     }
     case 'condition': {
-      const config = nodeData.config as ConditionNodeConfig
+      const config = (nodeData.config ?? getDefaultNodeConfig('condition')) as ConditionNodeConfig
 
       return (
         <>
@@ -62,7 +63,7 @@ export function NodeConfigForm({ nodeData, onUpdateNodeData }: NodeConfigFormPro
       )
     }
     case 'http-request': {
-      const config = nodeData.config as HttpRequestNodeConfig
+      const config = (nodeData.config ?? getDefaultNodeConfig('http-request')) as HttpRequestNodeConfig
 
       return (
         <>
@@ -73,7 +74,7 @@ export function NodeConfigForm({ nodeData, onUpdateNodeData }: NodeConfigFormPro
       )
     }
     case 'end': {
-      const config = nodeData.config as EndNodeConfig
+      const config = (nodeData.config ?? getDefaultNodeConfig('end')) as EndNodeConfig
 
       return (
         <>
