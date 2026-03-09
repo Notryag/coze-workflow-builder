@@ -1,3 +1,5 @@
+import type { Edge, Node as ReactFlowNode } from 'reactflow'
+
 export type WorkflowNodeKind =
   | 'start'
   | 'llm'
@@ -20,4 +22,14 @@ export type NodeCatalogItem = {
   title: string
   description: string
   accent: string
+}
+
+export type WorkflowDocument = {
+  id: string
+  name: string
+  version: string
+  updatedAt: string
+  selectedNodeId: string
+  nodes: Array<ReactFlowNode<WorkflowNodeData>>
+  edges: Edge[]
 }

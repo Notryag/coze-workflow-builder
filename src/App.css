@@ -20,11 +20,35 @@
   padding: 1.25rem 1.5rem;
 }
 
-.topbar h1,
+.topbar__identity {
+  min-width: 0;
+}
+
 .panel__header h2 {
   margin: 0.2rem 0 0;
   font-size: 1.25rem;
   line-height: 1.1;
+}
+
+.workflow-name-input {
+  width: min(100%, 440px);
+  margin-top: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f6f8fc;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.workflow-name-input:focus {
+  outline: none;
+}
+
+.topbar__meta {
+  margin: 0.4rem 0 0;
+  color: rgba(229, 235, 247, 0.62);
 }
 
 .topbar__actions {
