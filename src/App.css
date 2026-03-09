@@ -94,6 +94,11 @@
   margin-bottom: 1rem;
 }
 
+.panel__hint {
+  margin: 0.55rem 0 0;
+  color: rgba(229, 235, 247, 0.62);
+}
+
 .panel__header--split {
   display: flex;
   align-items: flex-start;
@@ -121,10 +126,15 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   color: inherit;
+  cursor: grab;
 }
 
 .catalog-card strong {
   font-size: 1rem;
+}
+
+.catalog-card:active {
+  cursor: grabbing;
 }
 
 .catalog-card p {
@@ -145,6 +155,7 @@
 }
 
 .canvas-shell {
+  position: relative;
   overflow: hidden;
   min-height: 540px;
   border-radius: 22px;
@@ -153,10 +164,38 @@
     rgba(6, 11, 19, 0.92);
 }
 
+.canvas-shell--dropping {
+  box-shadow: inset 0 0 0 1px rgba(248, 182, 109, 0.7);
+}
+
 .canvas-meta {
   display: flex;
   gap: 0.75rem;
   color: rgba(229, 235, 247, 0.65);
+}
+
+.canvas-drop-hint {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 5;
+  padding: 0.7rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(7, 14, 24, 0.88);
+  color: rgba(229, 235, 247, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.72;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    border-color 120ms ease;
+}
+
+.canvas-drop-hint--active {
+  opacity: 1;
+  transform: translateY(-4px);
+  border-color: rgba(248, 182, 109, 0.5);
+  color: #f8b66d;
 }
 
 .inspector__content {
